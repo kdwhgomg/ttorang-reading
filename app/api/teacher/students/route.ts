@@ -36,11 +36,12 @@ export async function GET(request: Request) {
     const [scores, progress, logs] = await Promise.all([
       db.from("student_scores").select("*").order("total", { ascending: false }).limit(1000).returns<ScoreRow[]>(),
       db.from("student_stage_progress").select("*").limit(10000).returns<ProgressRow[]>(),
+      // 학생마다 최근 5개 (오래 쉰 학생의 기록도 빠지지 않는다)
       db
-        .from("reading_logs")
+        .from("student_recent_logs")
         .select("student_id, stage, activity, item, result, points, created_at")
         .order("created_at", { ascending: false })
-        .limit(1000)
+        .limit(5000)
         .returns<LogRow[]>(),
     ]);
     if (scores.error) throw scores.error;

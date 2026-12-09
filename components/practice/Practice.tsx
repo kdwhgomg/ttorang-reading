@@ -108,7 +108,7 @@ export default function Practice({ stage, activity }: { stage: number; activity:
 
       <div className="flex flex-1 flex-col gap-4 px-4 pb-6 pt-2">
         {speech.status === "none" && (
-          <Notice emoji="🧑‍🏫">이 기기에서는 소리가 나오지 않아요. 선생님과 함께 읽어요!</Notice>
+          <Notice emoji="🧑‍🏫">여기서는 소리가 안 나와요. 선생님과 함께 읽어요!</Notice>
         )}
 
         {phase === "loading" && <Notice emoji="⏳">카드를 준비하고 있어요…</Notice>}
@@ -224,31 +224,38 @@ type CardViewProps = {
 
 const cardBox = "flex flex-col items-center justify-center gap-4 rounded-[2.5rem] border-4 border-amber-200 bg-white p-6 shadow-md";
 
-function SpeakButton({ onClick, label = "🔊 들어 보기" }: { onClick: () => void; label?: string }) {
+function SpeakButton({ onClick, label = "🔊 들어 보기", disabled = false }: { onClick: () => void; label?: string; disabled?: boolean }) {
   return (
-    <button onClick={onClick} className="min-h-16 rounded-2xl border-4 border-sky-300 bg-sky-100 px-6 text-2xl font-extrabold text-sky-900 active:scale-95">
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-disabled={disabled}
+      className="min-h-16 rounded-2xl border-4 border-sky-300 bg-sky-100 px-6 text-2xl font-extrabold text-sky-900 active:scale-95 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:active:scale-100"
+    >
       {label}
     </button>
   );
 }
 
 function CardView(props: CardViewProps) {
-  const { item, speak } = props;
+  const { item, speak, canSpeak } = props;
   switch (item.type) {
     case "letter":
       return (
         <div className={`${cardBox} min-h-80`}>
           <div className="text-[10rem] font-extrabold leading-none text-slate-900 sm:text-[12rem]">{item.big}</div>
           {item.label && <div className="text-4xl font-bold text-slate-600">{item.label}</div>}
-          <SpeakButton onClick={() => void speak(item.speak)} />
+          <SpeakButton onClick={() => void speak(item.speak)} disabled={!canSpeak} />
         </div>
       );
     case "word":
       return (
         <div className={`${cardBox} min-h-80`}>
           {item.emoji && <div className="text-7xl" aria-hidden>{item.emoji}</div>}
-          <div className="break-keep text-center text-7xl font-extrabold leading-tight text-slate-900 sm:text-8xl">{item.text}</div>
-          <SpeakButton onClick={() => void speak(item.text)} />
+          <div className="max-w-full break-keep text-center text-7xl font-extrabold leading-tight text-slate-900 [overflow-wrap:anywhere] sm:text-8xl">
+            {item.text}
+          </div>
+          <SpeakButton onClick={() => void speak(item.text)} disabled={!canSpeak} />
         </div>
       );
     case "line":
@@ -428,7 +435,7 @@ function SentenceCard({ item, speak, cancel, canSpeak, speed, onSpeed }: CardVie
           return (
             <span key={`${w}-${i}`} className="flex items-center gap-2">
               <span
-                className={`break-keep rounded-2xl px-2 text-7xl font-extrabold leading-tight transition-all duration-300 ${
+                className={`max-w-full break-keep rounded-2xl px-2 [overflow-wrap:anywhere] text-7xl font-extrabold leading-tight transition-all duration-300 ${
                   isActive ? "bg-yellow-200 text-slate-900" : isLit ? "text-slate-900" : "text-slate-300"
                 }`}
               >
@@ -478,6 +485,7 @@ function SentenceCard({ item, speak, cancel, canSpeak, speed, onSpeed }: CardVie
             void speak(item.text);
           }}
           label="🔊 문장 듣기"
+          disabled={!canSpeak}
         />
       </div>
     </div>

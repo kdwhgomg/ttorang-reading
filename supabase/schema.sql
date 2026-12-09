@@ -73,6 +73,18 @@ select
 from public.reading_logs
 group by student_id, stage;
 
+-- 학생마다 최근 기록 5개 (교사 화면용)
+create or replace view public.student_recent_logs
+with (security_invoker = true) as
+select student_id, stage, activity, item, result, points, created_at
+from (
+  select
+    l.*,
+    row_number() over (partition by l.student_id order by l.created_at desc) as rn
+  from public.reading_logs l
+) ranked
+where rn <= 5;
+
 -- RLS: 켜기만 하고 정책은 만들지 않는다.
 -- → 브라우저용 키(anon)로는 아무것도 읽고 쓸 수 없고, 서버의 service role 키로만 접근한다.
 alter table public.students enable row level security;
@@ -82,3 +94,4 @@ alter table public.reading_logs enable row level security;
 -- 뷰도 브라우저용 역할에서는 아예 쓰지 못하게 막는다.
 revoke all on public.student_scores from anon, authenticated;
 revoke all on public.student_stage_progress from anon, authenticated;
+revoke all on public.student_recent_logs from anon, authenticated;
