@@ -158,9 +158,12 @@ function StageMap({ student, onLogout }: { student: StudentInfo; onLogout: () =>
                   <Link
                     key={a.id}
                     href={`/practice/${s.stage}/${a.id}`}
-                    className="flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-white px-3 text-center text-2xl font-bold shadow-sm active:scale-95"
+                    className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl bg-white px-2 py-2 text-center text-2xl font-bold shadow-sm active:scale-95 sm:text-xl md:text-2xl"
                   >
-                    <span aria-hidden>{a.emoji}</span> {a.title}
+                    <span aria-hidden className="text-3xl leading-none">
+                      {a.emoji}
+                    </span>
+                    <span className="whitespace-nowrap">{a.title}</span>
                   </Link>
                 ))}
               </div>

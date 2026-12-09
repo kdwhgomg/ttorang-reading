@@ -95,3 +95,10 @@ alter table public.reading_logs enable row level security;
 revoke all on public.student_scores from anon, authenticated;
 revoke all on public.student_stage_progress from anon, authenticated;
 revoke all on public.student_recent_logs from anon, authenticated;
+
+-- 권한: 새 Supabase 프로젝트는 표에 권한을 자동으로 주지 않는다.
+-- 이 부분이 없으면 서버에서 "permission denied for table students"(42501) 오류가 난다.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
