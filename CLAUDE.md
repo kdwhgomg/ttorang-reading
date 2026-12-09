@@ -19,7 +19,7 @@
 - 5 받침: 받침별(대표 받침 ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅇ, 가+ㄱ=각) / 무작위 / 받침 낱말
 - 6 낱말 종합: 1~5단계 낱말 무작위
 - 7 문장: 수준 1~5 순서대로 어려워짐. 띄어 읽기 표시(∨), 어절이 하나씩 밝아지는 따라 읽기(천천히/보통)
-- 자모와 음절은 DB가 아니라 src/lib/hangul.ts에서 만든다(자음 이름: 기역, 니은…; 음절은 유니코드 0xAC00 + (초성*21+중성)*28+종성).
+- 자모와 음절은 DB가 아니라 lib/hangul.ts에서 만든다(자음 이름: 기역, 니은…; 음절은 유니코드 0xAC00 + (초성*21+중성)*28+종성).
 - 낱말과 문장은 DB의 cards 테이블에서 가져온다(예시 데이터 포함, 선생님이 수정·삭제 가능).
 
 ### 선생님 화면 (/teacher)
@@ -33,7 +33,7 @@
   - students(id, nickname unique, last_stage, last_activity, created_at)
   - cards(id, stage 1~7, kind 'word'|'sentence', level 1~5, text, emoji, created_at)
   - reading_logs(id, student_id → students.id, stage, activity, item, result 'good'|'retry', points, created_at)
-- 브라우저는 DB에 직접 접근하지 않는다. 모든 DB 작업은 src/app/api/**/route.ts 서버 API에서 src/lib/supabase-server.ts를 통해서만 한다.
+- 브라우저는 DB에 직접 접근하지 않는다. 모든 DB 작업은 app/api/**/route.ts 서버 API에서 lib/supabase-server.ts를 통해서만 한다.
 
 ## 보안 규칙 (반드시)
 - 키는 .env.local과 Vercel 환경변수에만 둔다. 코드에 키 문자열을 절대 쓰지 않는다. .env* 파일은 읽거나 고치지 않는다.
